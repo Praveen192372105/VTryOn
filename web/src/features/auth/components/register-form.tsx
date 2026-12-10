@@ -225,7 +225,7 @@ export function RegisterForm() {
             placeholder="••••••••"
             autoComplete="new-password"
             disabled={isBusy}
-            helperText="Use at least 8 characters"
+            helperText="Use at least 8 characters with uppercase, lowercase, a number, and a special character"
             error={errors.password?.message}
             {...register("password")}
           />

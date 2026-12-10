@@ -240,7 +240,9 @@ export function normalizeApiError(error: unknown): AppApiError {
       let userMessage = getHumanErrorMessage(code, data.error.message)
 
       // Guard internal 5xx errors from exposing stack or server details
-      if (status >= 500) {
+      const isKnownUserFacingServiceCode =
+        code === "EMAIL_NOT_CONFIGURED" || code === "EMAIL_DELIVERY_FAILED"
+      if (status >= 500 && !isKnownUserFacingServiceCode) {
         userMessage = "Our servers are having trouble right now. Please try again shortly."
       } else if (status === 413) {
         userMessage = getHumanErrorMessage("UPLOAD_TOO_LARGE", userMessage)

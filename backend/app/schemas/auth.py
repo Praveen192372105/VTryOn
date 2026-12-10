@@ -64,6 +64,19 @@ class RegisterRequest(BaseSchema):
     def normalize_email(cls, v: str) -> str:
         return v.strip().lower()
 
+    @field_validator("password")
+    @classmethod
+    def validate_password_complexity(cls, v: str) -> str:
+        has_lower = any(c.islower() for c in v)
+        has_upper = any(c.isupper() for c in v)
+        has_digit = any(c.isdigit() for c in v)
+        has_special = any(not c.isalnum() for c in v)
+        if not (has_lower and has_upper and has_digit and has_special):
+            raise ValueError(
+                "Password must include uppercase, lowercase, number, and special character"
+            )
+        return v
+
     @field_validator("otp")
     @classmethod
     def validate_otp(cls, v: Optional[str]) -> Optional[str]:

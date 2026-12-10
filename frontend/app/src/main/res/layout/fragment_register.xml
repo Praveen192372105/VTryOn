@@ -80,7 +80,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/spacing_16"
-                    app:inputHint="At least 8 characters"
+                    app:inputHint="8+ chars: A-Z, a-z, 0-9, symbol"
                     app:inputIsPassword="true"
                     app:inputLabel="Password" />
 

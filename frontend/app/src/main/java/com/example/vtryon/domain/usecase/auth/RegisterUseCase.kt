@@ -25,6 +25,17 @@ class RegisterUseCase(private val authRepository: AuthRepository) {
         if (password.length < 8) {
             return AppResult.Error(AppError.ServerMessage("Password must be at least 8 characters."))
         }
+        val hasComplexity = password.any { it.isLowerCase() } &&
+            password.any { it.isUpperCase() } &&
+            password.any { it.isDigit() } &&
+            password.any { !it.isLetterOrDigit() }
+        if (!hasComplexity) {
+            return AppResult.Error(
+                AppError.ServerMessage(
+                    "Password must include uppercase, lowercase, number, and special character."
+                )
+            )
+        }
         if (trimmedOtp.length != 6 || !trimmedOtp.all { it.isDigit() }) {
             return AppResult.Error(AppError.ServerMessage("Enter the 6-digit verification code sent to your email."))
         }

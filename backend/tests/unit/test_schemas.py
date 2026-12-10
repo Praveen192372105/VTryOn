@@ -12,18 +12,26 @@ def test_register_request_validation():
     req = RegisterRequest(
         name="  Jane Doe  ",
         email="User@Example.COM",
-        password="secure-password-123",
+        password="SecurePassword123!",
     )
     assert req.name == "Jane Doe"  # Trimmed
     assert req.email == "user@example.com"  # Normalized
 
     # Invalid empty name
     with pytest.raises(ValidationError):
-        RegisterRequest(name="   ", email="user@example.com", password="password123")
+        RegisterRequest(name="   ", email="user@example.com", password="SecurePassword123!")
 
     # Short password
     with pytest.raises(ValidationError):
         RegisterRequest(name="Jane", email="user@example.com", password="123")
+
+    # Missing uppercase / special / digit
+    with pytest.raises(ValidationError):
+        RegisterRequest(name="Jane", email="user@example.com", password="securepassword123")
+    with pytest.raises(ValidationError):
+        RegisterRequest(name="Jane", email="user@example.com", password="SecurePassword!")
+    with pytest.raises(ValidationError):
+        RegisterRequest(name="Jane", email="user@example.com", password="SecurePassword123")
 
 
 def test_login_request_validation():

@@ -36,7 +36,7 @@ describe("Auth Zod Schemas", () => {
       const result = registerSchema.safeParse({
         name: "Jane Doe",
         email: "jane@example.com",
-        password: "securepassword123",
+        password: "SecurePassword123!",
       })
       expect(result.success).toBe(true)
     })
@@ -53,11 +53,26 @@ describe("Auth Zod Schemas", () => {
       }
     })
 
+    it("rejects passwords missing uppercase, lowercase, number, or special character", () => {
+      expect(
+        registerSchema.safeParse({ name: "Jane Doe", email: "jane@example.com", password: "securepassword123!" }).success
+      ).toBe(false)
+      expect(
+        registerSchema.safeParse({ name: "Jane Doe", email: "jane@example.com", password: "SECUREPASSWORD123!" }).success
+      ).toBe(false)
+      expect(
+        registerSchema.safeParse({ name: "Jane Doe", email: "jane@example.com", password: "SecurePassword!" }).success
+      ).toBe(false)
+      expect(
+        registerSchema.safeParse({ name: "Jane Doe", email: "jane@example.com", password: "SecurePassword123" }).success
+      ).toBe(false)
+    })
+
     it("rejects names shorter than 2 characters", () => {
       const result = registerSchema.safeParse({
         name: "J",
         email: "jane@example.com",
-        password: "securepassword123",
+        password: "SecurePassword123!",
       })
       expect(result.success).toBe(false)
       if (!result.success) {

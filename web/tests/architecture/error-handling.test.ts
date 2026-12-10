@@ -255,16 +255,16 @@ describe("Phase 17 — Forms, Validation and Error Handling Architecture", () =>
       const valid = registerFormSchema.safeParse({
         name: "Jane Doe",
         email: "jane@example.com",
-        password: "password123",
-        confirmPassword: "password123",
+        password: "Password123!",
+        confirmPassword: "Password123!",
       })
       expect(valid.success).toBe(true)
 
       const mismatch = registerFormSchema.safeParse({
         name: "Jane Doe",
         email: "jane@example.com",
-        password: "password123",
-        confirmPassword: "differentpassword",
+        password: "Password123!",
+        confirmPassword: "DifferentPassword123!",
       })
       expect(mismatch.success).toBe(false)
     })

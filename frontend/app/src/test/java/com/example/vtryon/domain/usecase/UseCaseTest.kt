@@ -115,6 +115,9 @@ class UseCaseTest {
         val badOtp = register("Jane Doe", "jane@example.com", "Password123!", "123")
         assertTrue(badOtp is AppResult.Error)
 
+        val weakPwd = register("Jane Doe", "jane@example.com", "password123", "123456")
+        assertTrue(weakPwd is AppResult.Error)
+
         val goodReg = register("Jane Doe", "jane@example.com", "Password123!", "123456")
         assertTrue(goodReg is AppResult.Success)
         assertEquals("jane@example.com", (goodReg as AppResult.Success).data.email)

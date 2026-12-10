@@ -10,7 +10,11 @@ export const registerSchema = z.object({
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
-    .max(100, "Password must be at most 100 characters"),
+    .max(100, "Password must be at most 100 characters")
+    .refine((val) => /[a-z]/.test(val), "Password must include at least one lowercase letter")
+    .refine((val) => /[A-Z]/.test(val), "Password must include at least one uppercase letter")
+    .refine((val) => /[0-9]/.test(val), "Password must include at least one number")
+    .refine((val) => /[^A-Za-z0-9]/.test(val), "Password must include at least one special character"),
 })
 
 export type RegisterFormData = z.infer<typeof registerSchema>

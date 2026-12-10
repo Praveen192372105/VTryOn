@@ -63,6 +63,20 @@ class RegisterViewModel(
             }
             return
         }
+        val hasComplexity = current.password.any { it.isLowerCase() } &&
+            current.password.any { it.isUpperCase() } &&
+            current.password.any { it.isDigit() } &&
+            current.password.any { !it.isLetterOrDigit() }
+        if (!hasComplexity) {
+            _uiState.update {
+                it.copy(
+                    error = AppError.ServerMessage(
+                        "Password must include uppercase, lowercase, number, and special character."
+                    )
+                )
+            }
+            return
+        }
         if (current.password != current.confirmPassword) {
             _uiState.update {
                 it.copy(error = AppError.ServerMessage("Passwords do not match."))

@@ -98,8 +98,8 @@ describe("Registration Flow — Phase 4 Tests", () => {
 
     await user.type(screen.getByLabelText(/full name/i), "Jane Doe")
     await user.type(screen.getByLabelText(/email address/i), "jane@example.com")
-    await user.type(screen.getByLabelText(/^password/i), "securepass123")
-    await user.type(screen.getByLabelText(/confirm password/i), "differentpass456")
+    await user.type(screen.getByLabelText(/^password/i), "Securepass123!")
+    await user.type(screen.getByLabelText(/confirm password/i), "Differentpass456!")
     await user.click(screen.getByRole("button", { name: /send verification code/i }))
 
     await waitFor(() => {
@@ -128,8 +128,8 @@ describe("Registration Flow — Phase 4 Tests", () => {
 
     await user.type(screen.getByLabelText(/full name/i), "Jane Doe")
     await user.type(screen.getByLabelText(/email address/i), "jane@example.com")
-    await user.type(screen.getByLabelText(/^password/i), "securepass123")
-    await user.type(screen.getByLabelText(/confirm password/i), "securepass123")
+    await user.type(screen.getByLabelText(/^password/i), "Securepass123!")
+    await user.type(screen.getByLabelText(/confirm password/i), "Securepass123!")
     await user.click(screen.getByRole("button", { name: /send verification code/i }))
 
     await waitFor(() => {
@@ -147,7 +147,7 @@ describe("Registration Flow — Phase 4 Tests", () => {
       expect(mockRegister).toHaveBeenCalledWith({
         name: "Jane Doe",
         email: "jane@example.com",
-        password: "securepass123",
+        password: "Securepass123!",
         otp: "654321",
       })
     })
@@ -169,8 +169,8 @@ describe("Registration Flow — Phase 4 Tests", () => {
 
     await user.type(screen.getByLabelText(/full name/i), "Jane Doe")
     await user.type(screen.getByLabelText(/email address/i), "existing@example.com")
-    await user.type(screen.getByLabelText(/^password/i), "securepass123")
-    await user.type(screen.getByLabelText(/confirm password/i), "securepass123")
+    await user.type(screen.getByLabelText(/^password/i), "Securepass123!")
+    await user.type(screen.getByLabelText(/confirm password/i), "Securepass123!")
     await user.click(screen.getByRole("button", { name: /send verification code/i }))
 
     await waitFor(() => {
