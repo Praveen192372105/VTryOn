@@ -3,11 +3,13 @@ from typing import Optional
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.exceptions import (
     AccountInactiveError,
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
     InvalidRefreshTokenError,
+    OtpRequiredError,
     RefreshTokenExpiredError,
     SessionRevokedError,
 )
@@ -23,8 +25,16 @@ from app.core.security import (
 from app.domain.ownership import CurrentUser
 from app.repositories.sessions import SessionRepository
 from app.repositories.user_repository import UserRepository
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
+from app.schemas.auth import (
+    LoginRequest,
+    RegisterRequest,
+    SendRegisterOtpRequest,
+    SendRegisterOtpResponse,
+    TokenResponse,
+)
 from app.schemas.user import UserProfileResponse
+from app.services.email_service import EmailSender, get_email_sender
+from app.services.otp_store import RegistrationOtpStore, get_otp_store
 from app.utils.time import utc_now
 
 logger = logging.getLogger("vtryon.services.auth")
@@ -36,14 +46,50 @@ class AuthService:
     atomic refresh session rotation, logout revocation, and profile retrieval.
     """
 
-    def __init__(self, db: Session):
+    def __init__(
+        self,
+        db: Session,
+        otp_store: Optional[RegistrationOtpStore] = None,
+        email_sender: Optional[EmailSender] = None,
+    ):
         self.db = db
         self.user_repo = UserRepository(db)
         self.session_repo = SessionRepository(db)
+        self.otp_store = otp_store or get_otp_store()
+        self.email_sender = email_sender or get_email_sender()
+
+    def send_register_otp(self, payload: SendRegisterOtpRequest) -> SendRegisterOtpResponse:
+        """
+        Validate email availability, issue a 6-digit OTP challenge, and deliver it via email.
+        """
+        clean_email = normalize_email(payload.email)
+        existing = self.user_repo.get_by_email(clean_email)
+        if existing:
+            raise EmailAlreadyRegisteredError(f"A user with email '{clean_email}' is already registered.")
+
+        otp_code, expires_in_seconds, resend_after_seconds = self.otp_store.issue_challenge(clean_email)
+        try:
+            self.email_sender.send_registration_otp(
+                recipient_email=clean_email,
+                otp_code=otp_code,
+                recipient_name=payload.name,
+                expires_minutes=max(1, expires_in_seconds // 60),
+            )
+        except Exception:
+            self.otp_store.clear_challenge(clean_email)
+            raise
+
+        return SendRegisterOtpResponse(
+            email=clean_email,
+            expires_in_seconds=expires_in_seconds,
+            resend_after_seconds=resend_after_seconds,
+            message=f"Verification code sent to {clean_email}.",
+        )
 
     def register(self, payload: RegisterRequest) -> TokenResponse:
         """
         Register a new user account, persist credentials, and issue initial token pair.
+        Verifies the email OTP when provided (or required by AUTH_REQUIRE_EMAIL_OTP).
         Guarded against concurrent duplicate registrations via transactional integrity.
         """
         clean_email = normalize_email(payload.email)
@@ -53,6 +99,11 @@ class AuthService:
         existing = self.user_repo.get_by_email(clean_email)
         if existing:
             raise EmailAlreadyRegisteredError(f"A user with email '{clean_email}' is already registered.")
+
+        if payload.otp is not None:
+            self.otp_store.verify_and_consume(clean_email, payload.otp)
+        elif settings.AUTH_REQUIRE_EMAIL_OTP:
+            raise OtpRequiredError("Email verification code (OTP) is required to create an account.")
 
         pwd_hash = hash_password(payload.password)
 

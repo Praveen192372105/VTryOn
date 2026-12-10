@@ -75,6 +75,14 @@
                 app:btnVariant="primary"
                 app:btnText="Sign In" />
 
+            <com.example.vtryon.core.designsystem.component.AppButton
+                android:id="@+id/btnCreateAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_12"
+                app:btnVariant="ghost"
+                app:btnText="Create an account" />
+
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>

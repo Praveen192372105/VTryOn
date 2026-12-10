@@ -2,7 +2,15 @@ import { apiClient, apiRequest } from "@/lib/api/client"
 import { tokenStore } from "@/lib/auth/token-store"
 import { authEndpoints } from "./endpoints"
 import type { ApiSuccess, AuthSession, BackendAuthResponse } from "@/lib/api/types"
-import type { RegisterCredentials } from "../types"
+import type { RegisterCredentials, SendRegisterOtpPayload, SendRegisterOtpResponse } from "../types"
+
+export async function sendRegisterOtp(
+  payload: SendRegisterOtpPayload
+): Promise<SendRegisterOtpResponse> {
+  return apiRequest<SendRegisterOtpResponse>(
+    apiClient.post<ApiSuccess<SendRegisterOtpResponse>>(authEndpoints.sendRegisterOtp, payload)
+  )
+}
 
 export async function registerUser(credentials: RegisterCredentials): Promise<AuthSession> {
   const data = await apiRequest<BackendAuthResponse>(

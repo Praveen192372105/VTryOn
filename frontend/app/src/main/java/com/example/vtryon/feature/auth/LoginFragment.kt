@@ -63,6 +63,9 @@ class LoginFragment : Fragment() {
         binding.btnLogin.setOnClickListener {
             viewModel.onEvent(LoginUiEvent.LoginClicked)
         }
+        binding.btnCreateAccount.setOnClickListener {
+            findNavController().safeNavigate(R.id.action_login_to_register)
+        }
     }
 
     private fun observeState() {

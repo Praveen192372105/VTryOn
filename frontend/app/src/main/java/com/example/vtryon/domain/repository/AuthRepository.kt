@@ -11,7 +11,11 @@ interface AuthRepository {
 
     suspend fun login(email: String, password: String): AppResult<User>
 
+    suspend fun sendRegisterOtp(name: String?, email: String): AppResult<Int>
+
     suspend fun register(name: String, email: String, password: String): AppResult<User>
+
+    suspend fun registerWithOtp(name: String, email: String, password: String, otp: String): AppResult<User>
 
     suspend fun logout(): AppResult<Unit>
 

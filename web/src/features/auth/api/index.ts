@@ -1,5 +1,5 @@
 export { loginUser } from "./login"
-export { registerUser } from "./register"
+export { registerUser, sendRegisterOtp } from "./register"
 export { getCurrentUser } from "./get-current-user"
 export { logoutUser } from "./logout"
 export { refreshToken } from "./refresh"

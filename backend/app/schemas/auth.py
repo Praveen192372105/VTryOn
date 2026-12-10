@@ -5,14 +5,51 @@ from app.schemas.common import BaseSchema
 from app.schemas.user import UserProfileResponse
 
 
+class SendRegisterOtpRequest(BaseSchema):
+    """
+    Request payload to send a 6-digit email verification OTP for registration.
+    """
+    email: EmailStr = Field(..., description="Target email address for OTP delivery")
+    name: Optional[str] = Field(default=None, max_length=100, description="Optional user name for email greeting")
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+    @field_validator("name")
+    @classmethod
+    def trim_optional_name(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        return cleaned or None
+
+
+class SendRegisterOtpResponse(BaseSchema):
+    """
+    Response payload returned after dispatching a registration OTP email.
+    """
+    email: str = Field(..., description="Normalized email address that received the OTP")
+    expires_in_seconds: int = Field(..., description="OTP validity duration in seconds")
+    resend_after_seconds: int = Field(..., description="Minimum wait time before resending OTP")
+    message: str = Field(..., description="Human-readable confirmation message")
+
+
 class RegisterRequest(BaseSchema):
     """
     User registration payload contract.
-    Enforces string trimming, valid email syntax, and password bounds.
+    Enforces string trimming, valid email syntax, password bounds, and optional 6-digit OTP.
     """
     name: str = Field(..., min_length=1, max_length=100, description="Full name of user")
     email: EmailStr = Field(..., description="Valid unique email address")
     password: str = Field(..., min_length=8, max_length=128, description="Plaintext password")
+    otp: Optional[str] = Field(
+        default=None,
+        min_length=6,
+        max_length=6,
+        description="6-digit email verification OTP sent to the registration email",
+    )
 
     @field_validator("name")
     @classmethod
@@ -26,6 +63,16 @@ class RegisterRequest(BaseSchema):
     @classmethod
     def normalize_email(cls, v: str) -> str:
         return v.strip().lower()
+
+    @field_validator("otp")
+    @classmethod
+    def validate_otp(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        if len(cleaned) != 6 or not cleaned.isdigit():
+            raise ValueError("OTP must be a 6-digit numeric code")
+        return cleaned
 
 
 class LoginRequest(BaseSchema):

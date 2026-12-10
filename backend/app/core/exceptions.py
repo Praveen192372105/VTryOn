@@ -394,3 +394,60 @@ class SystemTryOnCapacityUnavailableError(ServiceUnavailableError):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     message = "The virtual try-on processing queue is currently at capacity. Please try again shortly."
 
+
+# Email & OTP Verification Errors
+class OtpRequiredError(AppError):
+    code = ErrorCode.OTP_REQUIRED
+    status_code = HTTP_422
+    message = "Email verification code (OTP) is required to create an account."
+
+
+class InvalidOtpError(AppError):
+    code = ErrorCode.INVALID_OTP
+    status_code = status.HTTP_400_BAD_REQUEST
+    message = "Invalid verification code. Please check your email and try again."
+
+
+class OtpExpiredError(AppError):
+    code = ErrorCode.OTP_EXPIRED
+    status_code = status.HTTP_400_BAD_REQUEST
+    message = "Your verification code has expired. Please request a new code."
+
+
+class OtpAttemptsExceededError(AppError):
+    code = ErrorCode.OTP_ATTEMPTS_EXCEEDED
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    message = "Too many incorrect verification attempts. Please request a new code."
+
+
+class OtpCooldownActiveError(AppError):
+    code = ErrorCode.OTP_COOLDOWN_ACTIVE
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    message = "Please wait before requesting another verification code."
+
+    def __init__(
+        self,
+        message: Optional[str] = None,
+        retry_after: Optional[int] = None,
+        details: Optional[Any] = None,
+    ):
+        super().__init__(
+            message=message or self.message,
+            code=self.code,
+            status_code=self.status_code,
+            details=details,
+            retry_after=retry_after,
+        )
+
+
+class EmailNotConfiguredError(ServiceUnavailableError):
+    code = ErrorCode.EMAIL_NOT_CONFIGURED
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    message = "Email delivery is not configured on the server. Configure SMTP settings in backend/.env."
+
+
+class EmailDeliveryFailedError(ServiceUnavailableError):
+    code = ErrorCode.EMAIL_DELIVERY_FAILED
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    message = "We couldn't send the verification code to your email right now. Please try again."
+

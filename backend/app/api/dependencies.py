@@ -14,7 +14,9 @@ from app.db.session import get_db
 from app.domain.ownership import CurrentUser
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.email_service import EmailSender, get_email_sender
 from app.services.favorite_service import FavoriteService
+from app.services.otp_store import RegistrationOtpStore, get_otp_store
 from app.services.outfit_service import OutfitService
 from app.services.tryon_service import TryOnService
 from app.services.upload_service import UploadService
@@ -38,8 +40,10 @@ def get_dispatcher() -> TryOnJobDispatcher:
 
 def get_auth_service(
     db: Session = Depends(get_db),
+    otp_store: RegistrationOtpStore = Depends(get_otp_store),
+    email_sender: EmailSender = Depends(get_email_sender),
 ) -> AuthService:
-    return AuthService(db=db)
+    return AuthService(db=db, otp_store=otp_store, email_sender=email_sender)
 
 
 def get_upload_service(

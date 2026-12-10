@@ -30,6 +30,9 @@ sealed interface AppError {
     /** Virtual try-on pipeline generation failed on the server. */
     data object TryOnFailed : AppError
 
+    /** Server returned a specific semantic validation or business message. */
+    data class ServerMessage(val message: String, val code: String? = null) : AppError
+
     /** Unmapped or unexpected runtime error with optional underlying cause. */
     data class Unknown(val cause: Throwable? = null) : AppError
 }

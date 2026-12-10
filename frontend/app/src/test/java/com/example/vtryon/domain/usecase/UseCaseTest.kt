@@ -9,6 +9,8 @@ import com.example.vtryon.domain.model.User
 import com.example.vtryon.domain.repository.AuthRepository
 import com.example.vtryon.domain.repository.TryOnRepository
 import com.example.vtryon.domain.usecase.auth.LoginUseCase
+import com.example.vtryon.domain.usecase.auth.RegisterUseCase
+import com.example.vtryon.domain.usecase.auth.SendRegisterOtpUseCase
 import com.example.vtryon.domain.usecase.tryon.CreateTryOnUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -28,7 +30,11 @@ class UseCaseTest {
                 AppResult.Error(AppError.Unauthorized)
             }
         }
+        override suspend fun sendRegisterOtp(name: String?, email: String): AppResult<Int> =
+            AppResult.Success(60)
         override suspend fun register(name: String, email: String, password: String): AppResult<User> =
+            AppResult.Success(User("usr_02", email, name))
+        override suspend fun registerWithOtp(name: String, email: String, password: String, otp: String): AppResult<User> =
             AppResult.Success(User("usr_02", email, name))
         override suspend fun logout(): AppResult<Unit> = AppResult.Success(Unit)
         override suspend fun getCurrentUser(): AppResult<User> = AppResult.Success(User("usr_01", "valid@example.com", "Valid User"))
@@ -95,5 +101,22 @@ class UseCaseTest {
         } finally {
             tempFile.delete()
         }
+    }
+
+    @Test
+    fun `SendRegisterOtpUseCase and RegisterUseCase validate OTP flow`() = runTest {
+        val sendOtp = SendRegisterOtpUseCase(fakeAuthRepository)
+        val register = RegisterUseCase(fakeAuthRepository)
+
+        val otpResult = sendOtp("Jane Doe", "jane@example.com")
+        assertTrue(otpResult is AppResult.Success)
+        assertEquals(60, (otpResult as AppResult.Success).data)
+
+        val badOtp = register("Jane Doe", "jane@example.com", "Password123!", "123")
+        assertTrue(badOtp is AppResult.Error)
+
+        val goodReg = register("Jane Doe", "jane@example.com", "Password123!", "123456")
+        assertTrue(goodReg is AppResult.Success)
+        assertEquals("jane@example.com", (goodReg as AppResult.Success).data.email)
     }
 }

@@ -19,6 +19,19 @@ export interface RegisterCredentials {
   name: string
   email: string
   password: string
+  otp?: string
+}
+
+export interface SendRegisterOtpPayload {
+  email: string
+  name?: string
+}
+
+export interface SendRegisterOtpResponse {
+  email: string
+  expires_in_seconds: number
+  resend_after_seconds: number
+  message: string
 }
 
 export interface AuthContextType {

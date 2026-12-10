@@ -13,6 +13,20 @@
             app:destination="@id/nav_workspace"
             app:popUpTo="@id/nav_auth"
             app:popUpToInclusive="true" />
+        <action
+            android:id="@+id/action_login_to_register"
+            app:destination="@id/registerFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/registerFragment"
+        android:name="com.example.vtryon.feature.auth.RegisterFragment"
+        android:label="Create Account">
+        <action
+            android:id="@+id/action_register_to_workspace"
+            app:destination="@id/nav_workspace"
+            app:popUpTo="@id/nav_auth"
+            app:popUpToInclusive="true" />
     </fragment>
 
 </navigation>

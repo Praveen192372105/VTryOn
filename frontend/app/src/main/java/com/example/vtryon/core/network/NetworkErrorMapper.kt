@@ -41,6 +41,15 @@ object NetworkErrorMapper {
         }
     }
 
+    fun mapAuthHttpError(code: Int, errorBody: String?): AppError {
+        val apiError = parseErrorBody(errorBody)
+        val msg = apiError?.message?.trim()
+        if (!msg.isNullOrEmpty()) {
+            return AppError.ServerMessage(message = msg, code = apiError.code)
+        }
+        return mapHttpCode(code, apiError, null)
+    }
+
     private fun parseErrorBody(body: String?): ApiErrorDto? {
         if (body.isNullOrBlank()) return null
         return try {
