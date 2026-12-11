@@ -69,9 +69,9 @@ class ApiClient(
                     || android.os.Build.HARDWARE.contains("goldfish")
                     || android.os.Build.HARDWARE.contains("ranchu"))
 
-        // Host machine IP from ipconfig: 192.168.1.6
+        // Host machine Wi-Fi IPv4 address from ipconfig: 192.168.1.14
         // Standard Android Emulator loopback is 10.0.2.2; physical device connects directly to host IP
-        const val HOST_IP = "192.168.1.6"
+        const val HOST_IP = "192.168.1.14"
 
 
         val DEFAULT_BASE_URL: String
