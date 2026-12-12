@@ -8,7 +8,6 @@ import com.example.vtryon.data.mapper.toDomain
 import com.example.vtryon.data.remote.auth.AuthApi
 import com.example.vtryon.data.remote.auth.dto.LoginRequestDto
 import com.example.vtryon.data.remote.auth.dto.RegisterRequestDto
-import com.example.vtryon.data.remote.auth.dto.SendRegisterOtpRequestDto
 import com.example.vtryon.domain.model.User
 import com.example.vtryon.domain.repository.AuthRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -64,59 +63,9 @@ class AuthRepositoryImpl(
         }
     }
 
-    override suspend fun sendRegisterOtp(name: String?, email: String): AppResult<Int> = withContext(ioDispatcher) {
-        try {
-            val response = authApi.sendRegisterOtp(
-                SendRegisterOtpRequestDto(email = email, name = name)
-            )
-            if (response.isSuccessful) {
-                val data = response.body()?.data
-                    ?: return@withContext AppResult.Error(AppError.ServerUnavailable)
-                AppResult.Success(data.resendAfterSeconds)
-            } else {
-                val errBody = response.errorBody()?.string()
-                AppResult.Error(NetworkErrorMapper.mapAuthHttpError(response.code(), errBody))
-            }
-        } catch (t: Throwable) {
-            AppResult.Error(NetworkErrorMapper.map(t))
-        }
-    }
-
     override suspend fun register(name: String, email: String, password: String): AppResult<User> = withContext(ioDispatcher) {
         try {
             val response = authApi.register(RegisterRequestDto(name = name, email = email, password = password))
-            if (response.isSuccessful) {
-                val tokenResponse = response.body()?.data
-                    ?: return@withContext AppResult.Error(AppError.ServerUnavailable)
-
-                tokenStorage.saveTokens(
-                    accessToken = tokenResponse.accessToken,
-                    refreshToken = tokenResponse.refreshToken,
-                    userPublicId = tokenResponse.user.publicId,
-                    userEmail = tokenResponse.user.email,
-                    userName = tokenResponse.user.name
-                )
-                val user = tokenResponse.toDomain()
-                _sessionUser.value = user
-                AppResult.Success(user)
-            } else {
-                AppResult.Error(NetworkErrorMapper.mapHttpCode(response.code(), null, null))
-            }
-        } catch (t: Throwable) {
-            AppResult.Error(NetworkErrorMapper.map(t))
-        }
-    }
-
-    override suspend fun registerWithOtp(
-        name: String,
-        email: String,
-        password: String,
-        otp: String
-    ): AppResult<User> = withContext(ioDispatcher) {
-        try {
-            val response = authApi.register(
-                RegisterRequestDto(name = name, email = email, password = password, otp = otp)
-            )
             if (response.isSuccessful) {
                 val tokenResponse = response.body()?.data
                     ?: return@withContext AppResult.Error(AppError.ServerUnavailable)

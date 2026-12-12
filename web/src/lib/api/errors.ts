@@ -43,13 +43,6 @@ export const ERROR_MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: "Email or password is incorrect.",
   EMAIL_ALREADY_EXISTS: "An account with this email already exists.",
   EMAIL_ALREADY_REGISTERED: "An account with this email already exists.",
-  OTP_REQUIRED: "Please enter the 6-digit verification code sent to your email.",
-  INVALID_OTP: "Invalid verification code. Please check your email and try again.",
-  OTP_EXPIRED: "Your verification code has expired. Please request a new code.",
-  OTP_ATTEMPTS_EXCEEDED: "Too many incorrect codes. Please request a new verification code.",
-  OTP_COOLDOWN_ACTIVE: "Please wait before requesting another verification code.",
-  EMAIL_NOT_CONFIGURED: "Email delivery is not configured on the server yet. Please configure SMTP in backend/.env.",
-  EMAIL_DELIVERY_FAILED: "We couldn't send the verification code to that email address. Please try again.",
   NOT_AUTHENTICATED: "Please sign in to continue.",
   TOKEN_EXPIRED: "Your session has expired. Please sign in again.",
   UPLOAD_TOO_LARGE: "This image exceeds the 12 MB upload limit. Please select a smaller file.",
@@ -240,9 +233,7 @@ export function normalizeApiError(error: unknown): AppApiError {
       let userMessage = getHumanErrorMessage(code, data.error.message)
 
       // Guard internal 5xx errors from exposing stack or server details
-      const isKnownUserFacingServiceCode =
-        code === "EMAIL_NOT_CONFIGURED" || code === "EMAIL_DELIVERY_FAILED"
-      if (status >= 500 && !isKnownUserFacingServiceCode) {
+      if (status >= 500) {
         userMessage = "Our servers are having trouble right now. Please try again shortly."
       } else if (status === 413) {
         userMessage = getHumanErrorMessage("UPLOAD_TOO_LARGE", userMessage)

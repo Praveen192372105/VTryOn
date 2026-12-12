@@ -10,27 +10,10 @@ data class LoginRequestDto(
 )
 
 @Serializable
-data class SendRegisterOtpRequestDto(
-    val email: String,
-    val name: String? = null
-)
-
-@Serializable
-data class SendRegisterOtpResponseDto(
-    val email: String,
-    @SerialName("expires_in_seconds")
-    val expiresInSeconds: Int,
-    @SerialName("resend_after_seconds")
-    val resendAfterSeconds: Int,
-    val message: String
-)
-
-@Serializable
 data class RegisterRequestDto(
     val name: String,
     val email: String,
-    val password: String,
-    val otp: String? = null
+    val password: String
 )
 
 @Serializable

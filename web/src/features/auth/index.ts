@@ -8,7 +8,7 @@ export {
   type RegisterFormData,
   type RegisterFormInput,
 } from "./schemas/index"
-export { loginUser, registerUser, sendRegisterOtp, logoutUser, getCurrentUser } from "./api/index"
+export { loginUser, registerUser, logoutUser, getCurrentUser } from "./api/index"
 export { useLogin, useRegister, useLogout, useCurrentUser } from "./hooks"
 export {
   AuthBrand,
@@ -26,7 +26,5 @@ export type {
   AuthNavigationReason,
   LoginCredentials,
   RegisterCredentials,
-  SendRegisterOtpPayload,
-  SendRegisterOtpResponse,
   AuthContextType,
 } from "./types"

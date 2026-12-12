@@ -41,7 +41,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/spacing_4"
-                android:text="Verify your email with a 6-digit code to create your fitting room."
+                android:text="Create your space to explore outfits and try on new looks."
                 android:textColor="@color/text_secondary" />
 
             <TextView
@@ -53,96 +53,47 @@
                 android:textColor="@color/state_error"
                 android:visibility="gone" />
 
-            <LinearLayout
-                android:id="@+id/detailsGroup"
+            <com.example.vtryon.core.designsystem.component.AppTextInput
+                android:id="@+id/inputName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginTop="@dimen/spacing_20"
+                app:inputHint="Jane Doe"
+                app:inputLabel="Full Name" />
 
-                <com.example.vtryon.core.designsystem.component.AppTextInput
-                    android:id="@+id/inputName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_20"
-                    app:inputHint="Jane Doe"
-                    app:inputLabel="Full Name" />
-
-                <com.example.vtryon.core.designsystem.component.AppTextInput
-                    android:id="@+id/inputEmail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_16"
-                    app:inputHint="you@example.com"
-                    app:inputLabel="Email" />
-
-                <com.example.vtryon.core.designsystem.component.AppTextInput
-                    android:id="@+id/inputPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_16"
-                    app:inputHint="8+ chars: A-Z, a-z, 0-9, symbol"
-                    app:inputIsPassword="true"
-                    app:inputLabel="Password" />
-
-                <com.example.vtryon.core.designsystem.component.AppTextInput
-                    android:id="@+id/inputConfirmPassword"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_16"
-                    app:inputHint="Confirm your password"
-                    app:inputIsPassword="true"
-                    app:inputLabel="Confirm Password" />
-
-                <com.example.vtryon.core.designsystem.component.AppButton
-                    android:id="@+id/btnSendOtp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_24"
-                    app:btnText="Send Verification Code"
-                    app:btnVariant="primary" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/otpGroup"
+            <com.example.vtryon.core.designsystem.component.AppTextInput
+                android:id="@+id/inputEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+                android:layout_marginTop="@dimen/spacing_16"
+                app:inputHint="you@example.com"
+                app:inputLabel="Email" />
 
-                <com.example.vtryon.core.designsystem.component.AppTextInput
-                    android:id="@+id/inputOtp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_20"
-                    app:inputHint="123456"
-                    app:inputLabel="6-Digit Verification Code" />
+            <com.example.vtryon.core.designsystem.component.AppTextInput
+                android:id="@+id/inputPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                app:inputHint="8+ chars: A-Z, a-z, 0-9, symbol"
+                app:inputIsPassword="true"
+                app:inputLabel="Password" />
 
-                <com.example.vtryon.core.designsystem.component.AppButton
-                    android:id="@+id/btnVerifyRegister"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_20"
-                    app:btnText="Verify &amp; Create Account"
-                    app:btnVariant="primary" />
+            <com.example.vtryon.core.designsystem.component.AppTextInput
+                android:id="@+id/inputConfirmPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_16"
+                app:inputHint="Confirm your password"
+                app:inputIsPassword="true"
+                app:inputLabel="Confirm Password" />
 
-                <com.example.vtryon.core.designsystem.component.AppButton
-                    android:id="@+id/btnResendOtp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_12"
-                    app:btnText="Resend Code"
-                    app:btnVariant="secondary" />
-
-                <com.example.vtryon.core.designsystem.component.AppButton
-                    android:id="@+id/btnChangeEmail"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_8"
-                    app:btnText="Change Email"
-                    app:btnVariant="ghost" />
-
-            </LinearLayout>
+            <com.example.vtryon.core.designsystem.component.AppButton
+                android:id="@+id/btnCreateAccount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_24"
+                app:btnText="Create Account"
+                app:btnVariant="primary" />
 
             <com.example.vtryon.core.designsystem.component.AppButton
                 android:id="@+id/btnBackToLogin"

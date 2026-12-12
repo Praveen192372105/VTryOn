@@ -10,12 +10,10 @@ class RegisterUseCase(private val authRepository: AuthRepository) {
     suspend operator fun invoke(
         name: String,
         email: String,
-        password: String,
-        otp: String
+        password: String
     ): AppResult<User> {
         val trimmedName = name.trim()
         val trimmedEmail = email.trim()
-        val trimmedOtp = otp.trim()
         if (trimmedName.length < 2) {
             return AppResult.Error(AppError.ServerMessage("Please enter your full name."))
         }
@@ -36,9 +34,6 @@ class RegisterUseCase(private val authRepository: AuthRepository) {
                 )
             )
         }
-        if (trimmedOtp.length != 6 || !trimmedOtp.all { it.isDigit() }) {
-            return AppResult.Error(AppError.ServerMessage("Enter the 6-digit verification code sent to your email."))
-        }
-        return authRepository.registerWithOtp(trimmedName, trimmedEmail, password, trimmedOtp)
+        return authRepository.register(trimmedName, trimmedEmail, password)
     }
 }

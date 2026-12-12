@@ -62,24 +62,6 @@ export class MockServer {
         }
       }
 
-      if (url.includes("/auth/register/otp") && method === "POST") {
-        return {
-          status: 200,
-          data: {
-            success: true,
-            data: {
-              email: "user@example.com",
-              expires_in_seconds: 600,
-              resend_after_seconds: 60,
-              message: "Verification code sent to user@example.com.",
-            },
-          },
-          headers: {},
-          config,
-          statusText: "OK",
-        }
-      }
-
       if (url.includes("/auth/register") && method === "POST") {
         return {
           status: 201,

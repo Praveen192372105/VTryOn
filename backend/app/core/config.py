@@ -281,22 +281,6 @@ class Settings(BaseSettings):
     # 9. Observability & Metrics (Phase 14)
     METRICS_ENABLED: bool = True
 
-    # 10. Email (SMTP) & Registration OTP Verification
-    SMTP_HOST: Optional[str] = None
-    SMTP_PORT: int = 587
-    SMTP_USERNAME: Optional[str] = None
-    SMTP_PASSWORD: Optional[SecretStr] = None
-    SMTP_FROM_EMAIL: Optional[str] = None
-    SMTP_FROM_NAME: str = "V Try-On"
-    SMTP_USE_TLS: bool = True
-    SMTP_USE_SSL: bool = False
-    SMTP_TIMEOUT_SECONDS: int = 15
-    OTP_EXPIRE_SECONDS: int = 600
-    OTP_RESEND_COOLDOWN_SECONDS: int = 60
-    OTP_MAX_ATTEMPTS: int = 5
-    RATE_LIMIT_REGISTER_OTP_PER_HOUR: int = 10
-    AUTH_REQUIRE_EMAIL_OTP: bool = False
-
     # -------------------------------------------------------------------------
     # Field Normalizers & Validators
     # -------------------------------------------------------------------------
@@ -615,13 +599,6 @@ class Settings(BaseSettings):
             return make_url(self.DATABASE_URL).render_as_string(hide_password=True)
         except Exception:
             return "mysql+pymysql://***:***@redacted/redacted"
-
-    @property
-    def is_smtp_configured(self) -> bool:
-        """Returns True when SMTP host and sender address/username are configured."""
-        host = (self.SMTP_HOST or "").strip()
-        sender = (self.SMTP_FROM_EMAIL or self.SMTP_USERNAME or "").strip()
-        return bool(host and sender)
 
     @property
     def safe_redis_url(self) -> str:

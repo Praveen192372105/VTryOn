@@ -15,46 +15,11 @@ from app.schemas.auth import (
     LogoutRequest,
     RefreshTokenRequest,
     RegisterRequest,
-    SendRegisterOtpRequest,
-    SendRegisterOtpResponse,
     TokenResponse,
 )
 from app.services.auth_service import AuthService
 
 router = APIRouter(tags=["Authentication"])
-
-
-@router.post(
-    "/register/otp",
-    response_model=ApiResponse[SendRegisterOtpResponse],
-    status_code=status.HTTP_200_OK,
-    summary="Send a 6-digit email verification OTP to create an account",
-    operation_id="send_register_otp",
-)
-def send_register_otp(
-    payload: SendRegisterOtpRequest,
-    request: Request,
-    service: AuthService = Depends(get_auth_service),
-    limiter: RateLimiter = Depends(get_rate_limiter),
-) -> ApiResponse[SendRegisterOtpResponse]:
-    client_ip = resolve_client_ip(request)
-    email_fp = fingerprint_credential(payload.email)
-    enforce_rate_limit(
-        limiter,
-        key=f"auth:register-otp:email:{email_fp}",
-        limit=settings.RATE_LIMIT_REGISTER_OTP_PER_HOUR,
-        window_seconds=3600,
-        error_message="Too many verification code requests for this email. Please try again later.",
-    )
-    enforce_rate_limit(
-        limiter,
-        key=f"auth:register-otp:ip:{client_ip}",
-        limit=settings.RATE_LIMIT_REGISTER_OTP_PER_HOUR * 2,
-        window_seconds=3600,
-        error_message="Too many verification code requests from your IP address. Please try again later.",
-    )
-    otp_response = service.send_register_otp(payload)
-    return ApiResponse(data=otp_response)
 
 
 @router.post(

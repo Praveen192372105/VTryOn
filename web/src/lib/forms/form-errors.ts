@@ -64,13 +64,6 @@ export function applyServerValidationErrors<TFieldValues extends FieldValues>(
 
   if (error.status === 401 || error.code === "INVALID_CREDENTIALS") {
     contextualMessage = "Email or password is incorrect."
-  } else if (
-    error.code === "EMAIL_NOT_CONFIGURED" ||
-    error.code === "EMAIL_DELIVERY_FAILED" ||
-    error.code === "OTP_COOLDOWN_ACTIVE" ||
-    error.code === "OTP_ATTEMPTS_EXCEEDED"
-  ) {
-    contextualMessage = error.message
   } else if (error.status === 429 || error.code === "RATE_LIMIT_EXCEEDED") {
     contextualMessage = "Too many attempts. Please wait a little and try again."
   } else if (isDuplicateEmail) {
